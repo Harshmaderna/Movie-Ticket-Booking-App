@@ -240,7 +240,7 @@ export const deleteShow = async (req, res) => {
 export const bookSeat = async (req, res) => {
   const t = await sequelize.transaction();
   try {
-    const { showId, seats } = req.body;
+    const { showId, seats, selectedSeats } = req.body;
     if (!showId || !seats || seats <= 0) {
       await t.rollback();
       return res.status(400).json({
@@ -273,11 +273,12 @@ export const bookSeat = async (req, res) => {
 
     show.availableSeats -= seats;
     await show.save({ transaction: t });
- 
+
     const booking = await Booking.create(
       {
         showId,
         seats,
+        selectedSeats,
         status: "PENDING",
         expiresAt: new Date(Date.now() + 5 * 60 * 1000),
       },
@@ -297,6 +298,42 @@ export const bookSeat = async (req, res) => {
   } catch (error) {
     await t.rollback();
     console.log(error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+
+export const getBookedSeats = async (req, res) => {
+  try {
+    const { showId } = req.params;
+
+    const bookings = await Booking.findAll({
+      where: {
+        showId,
+        status: ["PENDING", "CONFIRMED"],
+      },
+    });
+
+    const bookedSeats = bookings.flatMap((booking) => {
+  try {
+    return JSON.parse(booking.selectedSeats || "[]");
+  } catch {
+    return [];
+  }
+}); 
+const uniqueSeats = [...new Set(bookedSeats)];
+
+
+    return res.status(200).json({
+      success: true,
+      bookedSeats: uniqueSeats,
+    });
+  } catch (error) {
+    console.log(error);
+
     return res.status(500).json({
       success: false,
       message: "Internal Server Error",

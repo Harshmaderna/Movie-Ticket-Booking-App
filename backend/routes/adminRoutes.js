@@ -3,6 +3,7 @@ import {
     bookSeat,
   createShow,
   deleteShow,
+  getBookedSeats,
   getShow,
   getShowById,
   updateShow,
@@ -16,5 +17,6 @@ router.get("/get-show/:id", getShowById);
 router.put("/update-show/:id", updateShow);
 router.delete("/delete-show/:id", deleteShow);
 router.post("/book-seat", bookSeat)
+router.get("/booked-seats/:showId", getBookedSeats)
 
 export default router;

@@ -1,7 +1,8 @@
 import express from "express";
 import dotenv from "dotenv";
 import { sequelize } from "./config/db.js";
-import router from "./routes/route.js";
+import cors from "cors";
+import adminRoutes from "./routes/adminRoutes.js";
 import { limiter } from "./middleware/rateLimiter.js";
 import paymentRouter from "./routes/paymentRoute.js";
 import { connectRedis } from "./config/redis.js";
@@ -11,9 +12,10 @@ dotenv.config();
 const PORT = process.env.PORT || 4000;
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 app.use(limiter);
-app.use("/api", router);
+app.use("/api/admin", adminRoutes);
 app.use("/payment", paymentRouter)
 
 const dbConnect = async () => {
